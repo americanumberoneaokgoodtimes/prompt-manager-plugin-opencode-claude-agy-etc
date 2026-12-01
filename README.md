@@ -36,6 +36,24 @@ Built with zero external runtime dependencies (Node.js `>= 18`), it pairs determ
 
 ## Installation
 
+### Automatic installer (all platforms)
+
+Clone the repo and run the interactive installer. It auto-detects Claude Code, OpenCode 2, OpenCode 1, Antigravity, Cursor, Windsurf, and Roo/Cline:
+
+```bash
+git clone https://github.com/americanumberoneaokgoodtimes/prompt-manager-plugin-opencode-claude-agy-etc.git agy-plugin-p
+node agy-plugin-p/install.mjs
+```
+
+Options:
+```bash
+node install.mjs --yes              # non-interactive, install to all detected platforms
+node install.mjs --scope project    # Claude Code: project scope instead of user
+node install.mjs --dry-run          # preview without writing any files
+```
+
+---
+
 ### Antigravity (App, CLI, IDE)
 
 #### Option 1: Install globally from a local clone
@@ -103,17 +121,37 @@ claude --plugin-dir /path/to/agy-plugin-p
 
 ### OpenCode
 
-This repository exports the OpenCode plugin from `package.json` and `opencode/plugin.js`, registering `/p`, `command.execute.before`, `chat.message`, and the local `prompt-manager` MCP server automatically.
+This repository exports the OpenCode plugin from `package.json` and `opencode/plugin.js`. It supports both OpenCode v1 and v2 from the same entrypoint.
+
+> **OpenCode 2** ships as `opencode2` when installed alongside v1. Use whichever binary you have. Config files for v2 live at `~/.config/opencode/opencode.jsonc`.
 
 #### Option 1: Install via `opencode plugin add` (recommended)
 
+OpenCode 2:
+```bash
+opencode2 plugin add @americanumberoneaokgoodtimes/p-plugin
+```
+
+OpenCode 1:
 ```bash
 opencode plugin add @americanumberoneaokgoodtimes/p-plugin
 ```
 
-#### Option 2: Reference in `opencode.json`
+#### Option 2: Reference in `opencode.jsonc`
 
-Add `@americanumberoneaokgoodtimes/p-plugin` to `~/.config/opencode/opencode.json` (global) or `./opencode.json` (project):
+**OpenCode 2** — add to `~/.config/opencode/opencode.jsonc` (global) or `./opencode.jsonc` (project).
+OpenCode 2 uses the `"plugins"` key (plural). The old `"plugin"` key still works but is deprecated.
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "plugins": [
+    "@americanumberoneaokgoodtimes/p-plugin"
+  ]
+}
+```
+
+**OpenCode 1** — add to `~/.config/opencode/opencode.json` with the singular `"plugin"` key:
 
 ```json
 {
@@ -126,26 +164,35 @@ Add `@americanumberoneaokgoodtimes/p-plugin` to `~/.config/opencode/opencode.jso
 
 #### Option 3: Reference local file path URL
 
-Add the plugin file URL to `~/.config/opencode/opencode.json` (global) or `./opencode.json` (project):
+**OpenCode 2** (macOS / Linux):
 
-macOS / Linux:
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "plugins": [
+    "file:///path/to/agy-plugin-p"
+  ]
+}
+```
+
+**OpenCode 2** (Windows):
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "plugins": [
+    "file:///C:/path/to/agy-plugin-p"
+  ]
+}
+```
+
+**OpenCode 1** — point to the plugin entrypoint file:
 
 ```json
 {
   "$schema": "https://opencode.ai/config.json",
   "plugin": [
     "file:///path/to/agy-plugin-p/opencode/plugin.js"
-  ]
-}
-```
-
-Windows:
-
-```json
-{
-  "$schema": "https://opencode.ai/config.json",
-  "plugin": [
-    "file:///C:/path/to/agy-plugin-p/opencode/plugin.js"
   ]
 }
 ```
