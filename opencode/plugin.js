@@ -125,16 +125,22 @@ async function setupV2(ctx) {
   });
 
   // Intercept raw /p messages typed directly in chat (V2 equivalent of V1 chat.message hook).
-  await ctx.session.hook("prompt", async (sessionPrompt) => {
-    const text = sessionPrompt.prompt?.text ?? "";
-    if (!text.trim().match(/^\/(?:prompt-manager:)?p(?:\s|$)/)) return;
-    if (wasJustHandledV2(sessionPrompt.sessionID, text)) return;
-    const result = executePromptCommand(text, resolveStorePath());
-    if (!result) return;
-    const replacement = replacementForResult(result);
-    sessionPrompt.prompt.text = replacement;
-    markHandledV2(sessionPrompt.sessionID, replacement);
-  });
+  // Wrapped in try/catch: older V2 builds may not expose ctx.session.hook; the command
+  // registration above still works in that case.
+  try {
+    await ctx.session.hook("prompt", async (sessionPrompt) => {
+      const text = sessionPrompt.prompt?.text ?? "";
+      if (!text.trim().match(/^\/(?:prompt-manager:)?p(?:\s|$)/)) return;
+      if (wasJustHandledV2(sessionPrompt.sessionID, text)) return;
+      const result = executePromptCommand(text, resolveStorePath());
+      if (!result) return;
+      const replacement = replacementForResult(result);
+      sessionPrompt.prompt.text = replacement;
+      markHandledV2(sessionPrompt.sessionID, replacement);
+    });
+  } catch {
+    // ctx.session.hook not available in this OpenCode build — /p command still works.
+  }
 }
 
 // ---------------------------------------------------------------------------

@@ -5,6 +5,26 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.2.0] — 2026-12-04
+
+### Fixed
+- **MCP `initialize` echoed client's `protocolVersion` instead of the server's own.** Server now always responds with `"2024-11-05"`.
+- **`UserPromptSubmit` hook fired on every message.** `hooks/hooks.json` and the manual installer path now set `matcher: "^/(?:prompt-manager:)?p(?:\\s|$)"` so the hook subprocess only spawns for `/p` commands.
+- **Windows path double-escaping in installer.** `installMcpOnly` was calling `.replace(/\\/g, "\\\\")` before `JSON.stringify`, producing quadruple backslashes in written config files. Removed — `JSON.stringify` handles escaping correctly.
+- **`readJson` corrupted URLs containing `//` in JSONC config files.** The comment-stripping regex ran unconditionally, stripping `//` inside quoted string values. Now tries `JSON.parse` first; only falls back to JSONC stripping on failure.
+- **OpenCode V2 `execute` dropped the `delivery` parameter.** `ctx.session.prompt()` call now forwards `delivery` from the command invocation.
+- **OpenCode V2 had no raw chat interception.** Added `ctx.session.hook("prompt", ...)` with the same dedup logic as the V1 `chat.message` hook, so `/p <id>` typed directly in chat is expanded in V2 as well. Wrapped in `try/catch` for compatibility with older V2 builds that may not expose `ctx.session.hook`.
+
+### Changed
+- `systemInstruction` strings for non-send operations (`edit`, `delete`, `list`, `inspect`, `error`) shortened significantly to reduce unnecessary token overhead. The model receives the same information in ~20 tokens instead of ~200.
+- `package.json` keywords expanded with `opencode-p-plugin`, `agy-p-plugin`, `claude-p-plugin`, `prompt-template`, `hook`, `mcp-server`, `slash-command`.
+- Repository URL updated to `https://github.com/americanumberoneaokgoodtimes/prompt-manager-plugin`.
+
+### Docs
+- README Troubleshooting: documented that in Claude Code `/p <id>` remains visible in the transcript (prompt is injected as system context, not a message replacement) — expected behavior, contrast with Antigravity which replaces the user message.
+
+---
+
 ## [1.1.0] — 2026-11-30
 
 ### Fixed
