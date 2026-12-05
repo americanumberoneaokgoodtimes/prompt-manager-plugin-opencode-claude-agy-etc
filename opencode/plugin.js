@@ -67,6 +67,35 @@ function replacementForResult(result) {
 // ---------------------------------------------------------------------------
 
 async function setupV2(ctx) {
+  // Dedup state for V2 (mirrors the V1 recentlyHandled pattern).
+  const recentlyHandledV2 = new Map();
+  const DEDUP_TTL_MS = 5000;
+
+  function pruneExpiredV2(now) {
+    for (const [k, entry] of recentlyHandledV2.entries()) {
+      if (now - entry.at > DEDUP_TTL_MS) recentlyHandledV2.delete(k);
+    }
+  }
+
+  function markHandledV2(sessionID, text) {
+    const now = Date.now();
+    pruneExpiredV2(now);
+    recentlyHandledV2.set(sessionID || "__default__", { text, at: now });
+  }
+
+  function wasJustHandledV2(sessionID, text) {
+    const now = Date.now();
+    pruneExpiredV2(now);
+    const key = sessionID || "__default__";
+    const entry = recentlyHandledV2.get(key);
+    if (!entry) return false;
+    if (entry.text === text) {
+      recentlyHandledV2.delete(key);
+      return true;
+    }
+    return false;
+  }
+
   // Register the bundled MCP server.
   await ctx.mcp.transform((editor) => {
     editor.set("prompt-manager", {
@@ -89,9 +118,22 @@ async function setupV2(ctx) {
           return;
         }
         const replacement = replacementForResult(result);
+        markHandledV2(sessionID, replacement);
         await ctx.session.prompt({ sessionID, text: replacement, delivery });
       },
     });
+  });
+
+  // Intercept raw /p messages typed directly in chat (V2 equivalent of V1 chat.message hook).
+  await ctx.session.hook("prompt", async (sessionPrompt) => {
+    const text = sessionPrompt.prompt?.text ?? "";
+    if (!text.trim().match(/^\/(?:prompt-manager:)?p(?:\s|$)/)) return;
+    if (wasJustHandledV2(sessionPrompt.sessionID, text)) return;
+    const result = executePromptCommand(text, resolveStorePath());
+    if (!result) return;
+    const replacement = replacementForResult(result);
+    sessionPrompt.prompt.text = replacement;
+    markHandledV2(sessionPrompt.sessionID, replacement);
   });
 }
 

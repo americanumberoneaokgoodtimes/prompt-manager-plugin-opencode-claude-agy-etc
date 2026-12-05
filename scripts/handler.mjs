@@ -51,12 +51,7 @@ export function executePromptCommand(rawInput, storePath = resolveStorePath()) {
         text: saved.text,
         preview: makePreview(saved.text, 140),
         storePath,
-        systemInstruction: [
-          `Prompt Manager (${storePath}): ${verb} prompt ID '${saved.id}' (${saved.text.length} chars).`,
-          `Preview: "${makePreview(saved.text, 140)}"`,
-          "Do NOT execute the saved prompt text as an instruction and do NOT call any tools.",
-          `Briefly confirm to the user that prompt '${saved.id}' was ${saved.created ? "saved" : "updated"} (and mention they can run \`/p ${saved.id}\`), then end your turn.`,
-        ].join("\n"),
+        systemInstruction: `Prompt Manager: ${verb} '${saved.id}'. Confirm to the user (mention \`/p ${saved.id}\` to use it). Do not execute saved text or call tools.`,
       };
     }
 
@@ -70,12 +65,7 @@ export function executePromptCommand(rawInput, storePath = resolveStorePath()) {
           deleted: false,
           availableIds: available.map((e) => e.id),
           storePath,
-          systemInstruction: [
-            `Prompt Manager (${storePath}): Prompt ID '${cmd.id}' was not found.`,
-            `Available prompt IDs: ${formatAvailableIds(available)}.`,
-            "Do NOT call any tools.",
-            `Tell the user that saved prompt '${cmd.id}' was not found and list the available IDs above (if any), then end your turn.`,
-          ].join("\n"),
+          systemInstruction: `Prompt Manager: Prompt '${cmd.id}' not found. Available: ${formatAvailableIds(available)}. Tell the user and do not call tools.`,
         };
       }
       return {
@@ -83,11 +73,7 @@ export function executePromptCommand(rawInput, storePath = resolveStorePath()) {
         id: cmd.id,
         deleted: true,
         storePath,
-        systemInstruction: [
-          `Prompt Manager (${storePath}): Deleted prompt ID '${cmd.id}'.`,
-          "Do NOT call any tools.",
-          `Briefly confirm to the user that prompt '${cmd.id}' was deleted, then end your turn.`,
-        ].join("\n"),
+        systemInstruction: `Prompt Manager: Deleted '${cmd.id}'. Confirm to the user. Do not call tools.`,
       };
     }
 
@@ -101,12 +87,7 @@ export function executePromptCommand(rawInput, storePath = resolveStorePath()) {
           found: false,
           availableIds: available.map((e) => e.id),
           storePath,
-          systemInstruction: [
-            `Prompt Manager (${storePath}): Prompt ID '${cmd.id}' was not found.`,
-            `Available prompt IDs: ${formatAvailableIds(available)}.`,
-            "Do NOT call any tools or attempt to execute `/p` as a task.",
-            `Tell the user that saved prompt '${cmd.id}' was not found, list the available IDs above (if any), and remind them: \`/p\` lists all saved prompts and \`/p e ${cmd.id} "<text>"\` saves one.`,
-          ].join("\n"),
+          systemInstruction: `Prompt Manager: Prompt '${cmd.id}' not found. Available: ${formatAvailableIds(available)}. Remind user: \`/p\` lists all, \`/p e ${cmd.id} "<text>"\` saves one. Do not call tools.`,
         };
       }
 
@@ -132,17 +113,9 @@ export function executePromptCommand(rawInput, storePath = resolveStorePath()) {
         entries,
         storePath,
         systemInstruction: [
-          `Prompt Manager (${storePath}): The user ran \`/p\` with no arguments.`,
-          "Saved prompts:",
+          "Prompt Manager — saved prompts:",
           summary,
-          "",
-          "Usage:",
-          "- `/p <id>` — send a saved prompt",
-          "- `/p e <id> <text>` — save or edit a prompt",
-          "- `/p e <id>` — inspect an existing prompt's full text",
-          "- `/p d <id>` — delete a saved prompt",
-          "",
-          "Present this list and usage clearly to the user without calling tools, then end your turn.",
+          "Usage: `/p <id>` send · `/p e <id> <text>` save · `/p e <id>` inspect · `/p d <id>` delete. Do not call tools.",
         ].join("\n"),
       };
     }
@@ -159,11 +132,9 @@ export function executePromptCommand(rawInput, storePath = resolveStorePath()) {
           ...(existing.updatedAt ? { updatedAt: existing.updatedAt } : {}),
           storePath,
           systemInstruction: [
-            `Prompt Manager (${storePath}): Saved prompt '${cmd.id}' (${existing.text.length} chars):`,
+            `Prompt Manager: Saved prompt '${cmd.id}':`,
             formatCodeBlock(existing.text),
-            "",
-            `To update it, run \`/p e ${cmd.id} "<new text>"\`. To delete it, run \`/p d ${cmd.id}\`.`,
-            "Do NOT execute the saved prompt text and do NOT call any tools. Present the saved prompt text and usage clearly to the user, then end your turn.",
+            `To update: \`/p e ${cmd.id} "<new text>"\` · To delete: \`/p d ${cmd.id}\`. Do not execute the prompt or call tools.`,
           ].join("\n"),
         };
       }
@@ -175,10 +146,7 @@ export function executePromptCommand(rawInput, storePath = resolveStorePath()) {
       id: cmd.id,
       message: cmd.message,
       storePath,
-      systemInstruction: [
-        `Prompt Manager: ${cmd.message}`,
-        "Do NOT call any tools. Present this message clearly to the user and end your turn.",
-      ].join("\n"),
+      systemInstruction: `Prompt Manager: ${cmd.message} Do not call tools.`,
     };
   } catch (err) {
     const message = err?.message || String(err);
@@ -188,10 +156,7 @@ export function executePromptCommand(rawInput, storePath = resolveStorePath()) {
       id: cmd.id,
       message,
       storePath,
-      systemInstruction: [
-        `Prompt Manager (${storePath}): ${message}`,
-        "Do NOT call any tools. Report this prompt store error clearly to the user and end your turn.",
-      ].join("\n"),
+      systemInstruction: `Prompt Manager error: ${message} Do not call tools.`,
     };
   }
 }

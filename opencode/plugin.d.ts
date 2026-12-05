@@ -19,7 +19,7 @@ export interface DualOpenCodePluginDefinition {
   id: string;
   name?: string;
   description?: string;
-  setup: (ctx: unknown) => Promise<PromptManagerPluginHooks>;
+  setup: (ctx: unknown) => Promise<void>;
   server: (ctx?: unknown) => Promise<PromptManagerPluginHooks>;
 }
 

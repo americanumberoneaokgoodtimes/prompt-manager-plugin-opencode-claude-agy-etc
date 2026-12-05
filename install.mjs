@@ -174,6 +174,8 @@ function readJson(filePath) {
   if (!fs.existsSync(filePath)) return null;
   try {
     const raw = fs.readFileSync(filePath, "utf8");
+    // Try pure JSON first to avoid stripping // inside string values.
+    try { return JSON.parse(raw); } catch {}
     // Strip single-line and block comments for JSONC.
     const stripped = raw
       .replace(/\/\/[^\n]*/g, "")
@@ -286,7 +288,8 @@ function detectRooOrCline() {
   ];
   for (const p of extPaths) {
     if (fs.existsSync(p)) {
-      const dirs = fs.readdirSync(p).catch?.() ?? (fs.existsSync(p) ? fs.readdirSync(p) : []);
+      let dirs = [];
+      try { dirs = fs.readdirSync(p); } catch { }
       const hasRoo = dirs.some((d) => d.startsWith("rooveterinaryinc.roo-cline"));
       const hasCline = dirs.some((d) => d.startsWith("saoudrizwan.claude-dev"));
       if (hasRoo || hasCline) {
@@ -319,7 +322,7 @@ async function installClaudeCode(platform) {
   );
 
   if (useCLI) {
-    const pluginPath = OPT_DRY_RUN ? PLUGIN_DIR : PLUGIN_DIR;
+    const pluginPath = PLUGIN_DIR;
     const pluginArg = IS_WIN
       ? pluginPath.replace(/\\/g, "/")
       : pluginPath;
@@ -353,12 +356,11 @@ async function installClaudeCodeManual() {
   settings.hooks = settings.hooks || {};
   settings.hooks.UserPromptSubmit = settings.hooks.UserPromptSubmit || [];
 
-  const hookCmd = IS_WIN
-    ? `node "${MCP_SERVER_PATH.replace(/\\/g, "\\\\")}/../claude-hook.mjs"`
-    : `node "${path.join(PLUGIN_DIR, "scripts", "claude-hook.mjs")}"`;
+  const hookCmd = `node "${path.join(PLUGIN_DIR, "scripts", "claude-hook.mjs")}"`;
+
 
   const hookEntry = {
-    matcher: "",
+    matcher: "^/(?:prompt-manager:)?p(?:\\s|$)",
     hooks: [{ type: "command", command: hookCmd, timeout: 10 }],
   };
 
@@ -576,7 +578,7 @@ async function installMcpOnly(platform) {
 
   const mcpEntry = {
     command: "node",
-    args: [IS_WIN ? MCP_SERVER_PATH.replace(/\\/g, "\\\\") : MCP_SERVER_PATH],
+    args: [MCP_SERVER_PATH],
   };
 
   // Cursor: ~/.cursor/mcp.json or .cursor/mcp.json

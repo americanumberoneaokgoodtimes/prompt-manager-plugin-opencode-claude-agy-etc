@@ -2,7 +2,7 @@
   "hooks": {
     "UserPromptSubmit": [
       {
-        "matcher": "",
+        "matcher": "^/(?:prompt-manager:)?p(?:\\s|$)",
         "hooks": [
           {
             "type": "command",

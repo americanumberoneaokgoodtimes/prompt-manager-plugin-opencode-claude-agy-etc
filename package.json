@@ -42,7 +42,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/americanumberoneaokgoodtimes/prompt-manager-plugin-opencode-claude-agy-etc.git"
+    "url": "git+https://github.com/americanumberoneaokgoodtimes/prompt-manager-plugin.git"
   },
   "license": "MIT",
   "engines": {
@@ -66,12 +66,19 @@
   "keywords": [
     "opencode",
     "opencode-plugin",
+    "opencode-p-plugin",
     "opencode-v2",
     "antigravity",
+    "agy-p-plugin",
     "claude-code",
+    "claude-p-plugin",
     "plugin",
     "prompts",
     "prompt-manager",
-    "mcp"
+    "prompt-template",
+    "slash-command",
+    "mcp",
+    "mcp-server",
+    "hook"
   ]
 }

@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "prompts": {
+    "prompt-manager": {
       "command": "node",
       "args": [
         "${PLUGIN_ROOT}/scripts/mcp-server.mjs"

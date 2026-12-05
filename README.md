@@ -41,8 +41,8 @@ Built with zero external runtime dependencies (Node.js `>= 18`), it pairs determ
 Clone the repo and run the interactive installer. It auto-detects Claude Code, OpenCode 2, OpenCode 1, Antigravity, Cursor, Windsurf, and Roo/Cline:
 
 ```bash
-git clone https://github.com/americanumberoneaokgoodtimes/prompt-manager-plugin-opencode-claude-agy-etc.git agy-plugin-p
-node agy-plugin-p/install.mjs
+git clone https://github.com/americanumberoneaokgoodtimes/prompt-manager-plugin.git prompt-manager-plugin
+node prompt-manager-plugin/install.mjs
 ```
 
 Options:
@@ -59,20 +59,20 @@ node install.mjs --dry-run          # preview without writing any files
 #### Option 1: Install globally from a local clone
 
 ```bash
-git clone https://github.com/americanumberoneaokgoodtimes/prompt-manager-plugin-opencode-claude-agy-etc.git agy-plugin-p
-agy plugin install ./agy-plugin-p
+git clone https://github.com/americanumberoneaokgoodtimes/prompt-manager-plugin.git prompt-manager-plugin
+agy plugin install ./prompt-manager-plugin
 ```
 
 On Windows PowerShell:
 
 ```powershell
-agy plugin install C:\path\to\agy-plugin-p
+agy plugin install C:\path\to\prompt-manager-plugin
 ```
 
 #### Option 2: Install directly from GitHub
 
 ```bash
-agy plugin install https://github.com/americanumberoneaokgoodtimes/prompt-manager-plugin-opencode-claude-agy-etc
+agy plugin install https://github.com/americanumberoneaokgoodtimes/prompt-manager-plugin
 ```
 
 #### Option 3: Load per-workspace (without global install)
@@ -82,7 +82,7 @@ Copy or symlink the repository into `.agents/plugins/prompt-manager` inside any 
 #### Verify & manage in Antigravity
 
 ```bash
-agy plugin validate ./agy-plugin-p
+agy plugin validate ./prompt-manager-plugin
 agy plugin list
 agy plugin enable prompt-manager
 agy plugin disable prompt-manager
@@ -102,19 +102,19 @@ This repository includes `.claude-plugin/plugin.json`, `hooks/hooks.json` (`User
 #### Option 1: Install as a plugin
 
 ```bash
-claude plugin install /path/to/agy-plugin-p
+claude plugin install /path/to/prompt-manager-plugin
 ```
 
 Or inside Claude Code chat:
 
 ```text
-/plugin install /path/to/agy-plugin-p
+/plugin install /path/to/prompt-manager-plugin
 ```
 
 #### Option 2: Load for a single session
 
 ```bash
-claude --plugin-dir /path/to/agy-plugin-p
+claude --plugin-dir /path/to/prompt-manager-plugin
 ```
 
 ---
@@ -170,7 +170,7 @@ OpenCode 2 uses the `"plugins"` key (plural). The old `"plugin"` key still works
 {
   "$schema": "https://opencode.ai/config.json",
   "plugins": [
-    "file:///path/to/agy-plugin-p"
+    "file:///path/to/prompt-manager-plugin"
   ]
 }
 ```
@@ -181,7 +181,7 @@ OpenCode 2 uses the `"plugins"` key (plural). The old `"plugin"` key still works
 {
   "$schema": "https://opencode.ai/config.json",
   "plugins": [
-    "file:///C:/path/to/agy-plugin-p"
+    "file:///C:/path/to/prompt-manager-plugin"
   ]
 }
 ```
@@ -192,7 +192,7 @@ OpenCode 2 uses the `"plugins"` key (plural). The old `"plugin"` key still works
 {
   "$schema": "https://opencode.ai/config.json",
   "plugin": [
-    "file:///path/to/agy-plugin-p/opencode/plugin.js"
+    "file:///path/to/prompt-manager-plugin/opencode/plugin.js"
   ]
 }
 ```

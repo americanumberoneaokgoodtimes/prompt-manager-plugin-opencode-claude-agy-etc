@@ -165,7 +165,7 @@ test("p-hook.mjs saves on /p e, expands on /p <id>, and skips tool-loop retries"
     assert.equal(saveRes.status, 0);
     const saveJson = JSON.parse(saveRes.stdout);
     assert.equal(saveJson.injectSteps.length, 1);
-    assert.match(saveJson.injectSteps[0].systemMessage.systemMessage, /Saved new prompt ID '1'/);
+    assert.match(saveJson.injectSteps[0].systemMessage.systemMessage, /Saved new '1'/);
 
     const sendRes = spawnSync("node", ["./scripts/p-hook.mjs"], {
       cwd: PLUGIN_ROOT,
@@ -243,7 +243,7 @@ test("claude-hook.mjs handles UserPromptSubmit for /p e, /p <id>, /p, and regula
     assert.equal(saveRes.status, 0);
     const saveJson = JSON.parse(saveRes.stdout);
     assert.equal(saveJson.hookSpecificOutput.hookEventName, "UserPromptSubmit");
-    assert.match(saveJson.hookSpecificOutput.additionalContext, /Saved new prompt ID '1'/);
+    assert.match(saveJson.hookSpecificOutput.additionalContext, /Saved new '1'/);
 
     const sendRes = spawnSync("node", ["./scripts/claude-hook.mjs"], {
       cwd: PLUGIN_ROOT,
@@ -294,7 +294,7 @@ test("OpenCode plugin registers command + mcp and handles command.execute.before
       { sessionID: "s1", command: "p", arguments: 'e 1 "OpenCode saved instruction"' },
       cmdSaveOut,
     );
-    assert.match(cmdSaveOut.parts[0].text, /Saved new prompt ID '1'/);
+    assert.match(cmdSaveOut.parts[0].text, /Saved new '1'/);
 
     // 2. Send via command.execute.before
     const cmdSendOut = { parts: [{ type: "text", text: "/p 1", id: "part-1" }] };
@@ -577,14 +577,35 @@ test("OpenCode plugin exports support both v2 plugin definition and v1 function"
   assert.equal(typeof defaultPlugin.server, "function");
   assert.equal(defaultPlugin, plugin);
 
-  const hooksFromSetup = await defaultPlugin.setup({});
-  assert.equal(typeof hooksFromSetup["command.execute.before"], "function");
-  assert.equal(typeof hooksFromSetup["chat.message"], "function");
-  assert.equal(typeof hooksFromSetup.config, "function");
+  // v2: setup() registers via ctx methods and returns nothing (not a hook object).
+  const registered = { commands: [], mcpServers: [], sessionHooks: [] };
+  const mockCtx = {
+    command: {
+      transform: async (cb) => {
+        cb({ add: (def) => registered.commands.push(def) });
+      },
+    },
+    mcp: {
+      transform: async (cb) => {
+        cb({ set: (name, cfg) => registered.mcpServers.push({ name, cfg }) });
+      },
+    },
+    session: {
+      hook: async (name, fn) => registered.sessionHooks.push({ name, fn }),
+    },
+  };
+  const v2Result = await defaultPlugin.setup(mockCtx);
+  assert.equal(v2Result, undefined, "v2 setup() should return undefined, not a hook object");
+  assert.ok(registered.commands.some((c) => c.name === "p"), "v2 setup() should register /p command");
+  assert.ok(registered.mcpServers.some((s) => s.name === "prompt-manager"), "v2 setup() should register MCP server");
+  assert.equal(typeof registered.commands.find((c) => c.name === "p")?.execute, "function");
+  assert.ok(registered.sessionHooks.some((h) => h.name === "prompt"), "v2 setup() should register session prompt hook");
 
+  // v1: server() returns object-keyed hooks.
   const hooksFromServer = await defaultPlugin.server({});
   assert.equal(typeof hooksFromServer["command.execute.before"], "function");
   assert.equal(typeof hooksFromServer["chat.message"], "function");
+  assert.equal(typeof hooksFromServer.config, "function");
 
   const hooksFromV1 = await PromptManagerPlugin({});
   assert.equal(typeof hooksFromV1["command.execute.before"], "function");
@@ -613,7 +634,7 @@ test("OpenCode plugin normalizes leading slash, handles missing sessionID, and s
 
     const delOut = { parts: [{ type: "text", text: "/p d 1" }] };
     await hooks["command.execute.before"]({ command: "p", arguments: "d 1" }, delOut);
-    assert.match(delOut.parts[0].text, /Deleted prompt ID '1'/);
+    assert.match(delOut.parts[0].text, /Deleted '1'/);
     assert.equal(getPrompt("1", storePath), null);
   } finally {
     if (prevStore === undefined) {

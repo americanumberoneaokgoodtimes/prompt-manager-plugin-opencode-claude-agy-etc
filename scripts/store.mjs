@@ -119,7 +119,7 @@ export function saveStore(store, storePath = resolveStorePath()) {
   const payload =
     JSON.stringify(
       {
-        version: STORE_VERSION,
+        version: typeof store.version === "number" ? store.version : STORE_VERSION,
         prompts: plainPrompts,
       },
       null,

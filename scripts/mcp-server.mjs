@@ -152,7 +152,7 @@ export function handleMessage(msg, storePath = resolveStorePath(), sendFn = send
         jsonrpc: "2.0",
         id,
         result: {
-          protocolVersion: params?.protocolVersion || "2024-11-05",
+          protocolVersion: "2024-11-05",
           capabilities: {
             tools: {},
           },
